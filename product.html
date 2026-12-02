@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZERRAKIX</title>
+  <style>
+    :root { --bg:#050508; --surface:#0d1018; --border:#1e2235; --text:#f8fafc; --muted:#94a3b8; --purple:#9333ea; --cyan:#06b6d4; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.7; }
+    .container { max-width:960px; margin:0 auto; padding:40px 24px 80px; }
+    .top-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:32px; }
+    .back-link { color:var(--cyan); text-decoration:none; font-weight:600; }
+    .lang-btn { padding:6px 12px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-family:monospace; font-weight:700; cursor:pointer; }
+    .lang-btn:hover { border-color:var(--cyan); }
+    .header-box, .section-box { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:32px; margin-bottom:24px; }
+    .badge { display:inline-block; padding:4px 12px; border-radius:999px; font-size:0.85rem; font-weight:700; background:rgba(147,51,234,0.15); color:#c084fc; margin-bottom:12px; }
+    h1 { font-size:2.4rem; margin-bottom:8px; }
+    .tagline { color:var(--cyan); font-size:1.1rem; margin-bottom:20px; }
+    .download-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:16px; margin-top:24px; }
+    .dl-btn { display:flex; flex-direction:column; padding:18px 22px; border-radius:10px; text-decoration:none; color:#fff; font-weight:700; border:1px solid var(--border); background:#131826; transition:0.2s; }
+    .dl-btn:hover { border-color:var(--cyan); transform:translateY(-2px); }
+    .dl-btn span.sub { font-size:0.82rem; font-weight:400; color:var(--muted); margin-top:4px; }
+    h2 { font-size:1.35rem; margin-bottom:16px; color:var(--cyan); }
+    ul { padding-left:20px; color:var(--muted); }
+    li { margin-bottom:10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-row">
+      <a href="index.html" class="back-link" id="back-link"></a>
+      <button class="lang-btn" id="lang-btn" onclick="toggleLang()"></button>
+    </div>
+    <div id="product-detail"></div>
+  </div>
+  <script src="products.js"></script>
+  <script>
+    let lang = localStorage.getItem("zrx_site_lang") || "de";
+    const id = new URLSearchParams(window.location.search).get("id") || "gate";
+    const product = ZERRAKIX_PRODUCTS.find(function(p) { return p.id === id; }) || ZERRAKIX_PRODUCTS[0];
+
+    function toggleLang() {
+      lang = (lang === "de") ? "en" : "de";
+      localStorage.setItem("zrx_site_lang", lang);
+      render();
+    }
+
+    function render() {
+      document.title = product.name + " – ZERRAKIX";
+      document.getElementById("lang-btn").textContent = (lang === "de") ? "EN" : "DE";
+      document.getElementById("back-link").innerHTML = (lang === "de") ? "&larr; Zurück zum Store" : "&larr; Back to Store";
+
+      const winTitle = (lang === "de") ? "Download für Windows (x64)" : "Download for Windows (x64)";
+      const linTitle = (lang === "de") ? "Download für Linux (x64)" : "Download for Linux (x64)";
+      const linSub = (lang === "de") ? "PCs, Laptops &amp; Server (Intel/AMD 64-Bit) • Zero-Install" : "PCs, Laptops &amp; Servers (Intel/AMD 64-Bit) • Zero-Install";
+      const armTitle = (lang === "de") ? "Download für Linux (ARM64)" : "Download for Linux (ARM64)";
+      const armSub = (lang === "de") ? "Raspberry Pi, NanoPi &amp; ARM-Server • Zero-Install" : "Raspberry Pi, NanoPi &amp; ARM Servers • Zero-Install";
+      const featTitle = (lang === "de") ? "Funktionen & Systemunterstützung" : "Features & System Support";
+      const guideTitle = (lang === "de") ? "Installations- & Bedienungsanleitung" : "Installation & Usage Guide";
+
+      document.getElementById("product-detail").innerHTML =
+        '<div class="header-box">' +
+          '<span class="badge">' + product.status[lang] + ' • ' + product.version + '</span>' +
+          '<h1>' + product.name + '</h1>' +
+          '<div class="tagline">' + product.tagline[lang] + '</div>' +
+          '<p style="color:var(--muted);">' + product.fullDescription[lang] + '</p>' +
+          '<div class="download-grid">' +
+            '<a href="' + product.downloads.windows + '" class="dl-btn"><span>' + winTitle + '</span><span class="sub">Windows 10 / 11 &amp; Server (64-Bit .exe) • Zero-Install</span></a>' +
+            '<a href="' + product.downloads.linux + '" class="dl-btn"><span>' + linTitle + '</span><span class="sub">' + linSub + '</span></a>' +
+            '<a href="' + product.downloads.linuxArm64 + '" class="dl-btn"><span>' + armTitle + '</span><span class="sub">' + armSub + '</span></a>' +
+          '</div>' +
+        '</div>' +
+        '<div class="section-box"><h2>' + featTitle + '</h2><ul>' + product.features[lang].map(function(f) { return '<li>' + f + '</li>'; }).join("") + '</ul></div>' +
+        '<div class="section-box"><h2>' + guideTitle + '</h2><ul>' + product.guide[lang].map(function(s) { return '<li>' + s + '</li>'; }).join("") + '</ul></div>';
+    }
+    render();
+  </script>
+</body>
+</html>
